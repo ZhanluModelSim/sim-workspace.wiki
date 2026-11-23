@@ -23,7 +23,7 @@ docker diff "$OLD"
 
 ## 2. 比较目标版本
 
-执行[首次安装第 1 节](https://github.com/ZhanluModelSim/sim-workspace/wiki/Install)取得 Wiki 公布的版本并按 digest 拉取目标镜像，沿用该节的 `REF`、`DIGEST`、`PLATFORM` 和 `IMAGE`。在同一 Docker 主机上比较两个**镜像 ID**：
+执行[首次安装第 1 节](https://github.com/ZhanluModelSim/sim-workspace/wiki/Install)取得 Wiki 推荐的版本，按 digest 复用本机镜像或拉取缺少的镜像，沿用该节的 `REF`、`DIGEST`、`PLATFORM` 和 `IMAGE`。在同一 Docker 主机上比较两个**镜像 ID**：
 
 ```bash
 TARGET_ID=$(docker image inspect --format '{{.Id}}' "$IMAGE")

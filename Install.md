@@ -29,10 +29,16 @@ resolve_image() {
   fi
   IMAGE="${REF%:*}@$DIGEST"
 }
-resolve_image && docker pull --platform "$PLATFORM" "$IMAGE"
+resolve_image && {
+  if [[ "$(docker image inspect --format '{{.Os}}/{{.Architecture}}' "$IMAGE" 2>/dev/null)" == "$PLATFORM" ]]; then
+    printf '本机已有推荐镜像 %s (%s)\n' "$IMAGE" "$PLATFORM"
+  else
+    docker pull --platform "$PLATFORM" "$IMAGE"
+  fi
+}
 ```
 
-拉取成功后继续。用户要求固定其他版本时，使用该发布对应的镜像引用、digest 和架构。
+本地命中完整仓库名、digest 和架构，或拉取成功后，继续创建容器。如果本机缺少镜像且拉取报 `context deadline exceeded`，请检查 Docker 服务访问 GHCR 的网络、DNS 和代理，恢复后重跑本节。宿主终端能打开 GitHub 或 GHCR 时，Docker 服务仍可能使用不同的网络配置。用户要求固定其他版本时，使用该发布对应的镜像引用、digest 和架构。
 
 ## 2. 创建容器
 
