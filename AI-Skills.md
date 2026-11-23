@@ -46,8 +46,8 @@ cp -R "$STAGE/sim-platform" "$CLIENT_SKILLS_DIR/"
 按客户端要求刷新或重开会话，让 AI 从其实际加载位置读出技能名、train／chip／topo 三个流程及两个脚本位置。若客户端只支持显式读取，报告加载路径即可。宿主 AI 可用以下命令，在容器内验证脚本入口：
 
 ```bash
-docker exec -w /sim-workspace/sim-platform "$NAME" python "$SKILL/scripts/training_options.py" --help &&
-docker exec -w /sim-workspace/sim-platform "$NAME" python "$SKILL/scripts/inspect_topology.py" --help
+docker exec -w /sim-workspace/sim-platform "$NAME" bash /opt/sim-release/entrypoint.sh python "$SKILL/scripts/training_options.py" --help &&
+docker exec -w /sim-workspace/sim-platform "$NAME" bash /opt/sim-release/entrypoint.sh python "$SKILL/scripts/inspect_topology.py" --help
 ```
 
 交付时写明容器名、技能来源、客户端加载位置和验证结果。之后用户可以直接说：“用 sim-platform 的 train 流程帮我比较两组训练配置”，或“按这份规格书建 chip，再按接线图建 topo”。

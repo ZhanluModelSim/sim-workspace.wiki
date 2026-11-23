@@ -42,9 +42,9 @@ printf '现有容器的镜像 %s\n目标镜像       %s\n' "$OLD_ID" "$TARGET_ID
 SAVE=$(mktemp -d "$PWD/sim-migration.XXXXXX") &&
 docker cp "$OLD:/work/my-case" "$SAVE/my-case" &&
 docker cp "$SAVE/my-case" "$NAME:/tmp/my-case" &&
-docker exec -w /sim-workspace/sim-platform "$NAME" sim-platform train /tmp/my-case/task.toml --validate
+docker exec -w /sim-workspace/sim-platform "$NAME" bash /opt/sim-release/entrypoint.sh sim-platform train /tmp/my-case/task.toml --validate
 ```
 
 旧容器里修改过的源码另存并列出差异，按需适配新版。保留旧配置预检结果以及[新容器的技能检查结果](https://github.com/ZhanluModelSim/sim-workspace/wiki/AI-Skills)。报告新旧容器名、目标版本及 digest、示例结果目录、迁移的文件和仍需处理的差异。
 
-若新版验证失败，保留新容器用于诊断，继续使用原容器和原结果。通过本 Wiki 创建的旧容器可以用 `docker start "$OLD"` 后接 `docker exec -it "$OLD" bash` 再进入；其他方式创建的容器沿用原启动方法。
+若新版验证失败，保留新容器用于诊断，继续使用原容器和原结果。通过本 Wiki 创建的旧容器可以用 `docker start "$OLD"` 后接 `docker exec -it "$OLD" bash /opt/sim-release/entrypoint.sh bash` 再进入；其他方式创建的容器沿用原启动方法。
