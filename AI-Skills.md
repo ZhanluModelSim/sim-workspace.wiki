@@ -16,7 +16,7 @@ docker exec "$NAME" sh -ec '
 ' sh "$SKILL"
 ```
 
-若报告容器未启动或 Docker 不可用，先恢复容器访问再检查。若目录缺失，核对所用镜像版本。已发布的 `0.1.0-preview.1` 早于统一技能，该版用户可直接完成[最小训练示例](https://github.com/ZhanluModelSim/sim-workspace/wiki/Install)，技能状态记为“当前镜像未提供”。主线合入技能后，已发布镜像的内容仍固定在它自己的源码提交。要使用与镜像配套的统一技能，从[更新已有环境](https://github.com/ZhanluModelSim/sim-workspace/wiki/Update)检查是否有包含该目录的新发布。
+`0.1.0` 镜像已包含以上文件，可直接从容器复制配套技能。若检查失败，先确认容器正在运行且镜像版本正确。旧版 `0.1.0-preview.1` 早于统一技能，仍可运行原有训练示例；需要技能时请按指南升级。[更新已有环境](https://github.com/ZhanluModelSim/sim-workspace/wiki/Update)
 
 ## 2. 让自己的 AI 加载整个目录
 

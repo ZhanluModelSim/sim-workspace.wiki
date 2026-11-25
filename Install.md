@@ -6,17 +6,21 @@
 
 运行 `docker version`，确认能看到 Server，再运行 `docker info --format '{{.OSType}}/{{.Architecture}}'`。当前发布面向 Linux x86_64（amd64）。若无法连接 Docker，先解决服务或访问权限。拉取需要网络，示例运行可以断网。
 
-推荐版本在下面的 `VERSION` 中指定。对于采用新流程的版本，镜像身份来自[对应 GitHub Release](https://github.com/ZhanluModelSim/sim-platform/releases) 的 `publication.json` 附件。维护者确认附件可匿名读取后再切换推荐版本。早期发布的 preview.1 使用保留的历史固定值，无需平台仓权限。
+推荐使用公开的 `0.1.0` 镜像，可匿名拉取，内含训练、芯片和拓扑的配套 AI 技能。[GitHub Packages 镜像页](https://github.com/orgs/ZhanluModelSim/packages/container/package/simplatform)
 
 ```bash
-VERSION=0.1.0-preview.1
+VERSION=0.1.0
 ```
 
-在同一会话运行下面的命令。新流程的分支使用 curl 和 jq 读取附件；也可从对应 Release 下载附件，核对 tag 后读取其中的三个字段。附件读取或身份校验失败时先停止。
+在同一会话运行下面的命令，按已核验的 digest 获取镜像。要复现旧版，可先将 `VERSION` 设为 `0.1.0-preview.1`。
 
 ```bash
 resolve_image() {
-  if [[ "$VERSION" == 0.1.0-preview.1 ]]; then
+  if [[ "$VERSION" == 0.1.0 ]]; then
+    REF=ghcr.io/zhanlumodelsim/simplatform:0.1.0
+    DIGEST=sha256:71b486671a0a4d7a46acc4b952024168a607c5011d05a4b948f7df41b0456617
+    PLATFORM=linux/amd64
+  elif [[ "$VERSION" == 0.1.0-preview.1 ]]; then
     REF=ghcr.io/zhanlumodelsim/simplatform:0.1.0-preview.1
     DIGEST=sha256:2ac074a1611dca6d1d30f0bd49d7c4501ea0a87208e23cfa9e0e61ffc4934821
     PLATFORM=linux/amd64
