@@ -23,9 +23,10 @@ docker diff "$OLD"
 
 ## 2. 比较目标版本
 
-执行[首次安装第 1 节](https://github.com/ZhanluModelSim/sim-workspace/wiki/Install)取得 Wiki 推荐的版本，按 digest 复用本机镜像或拉取缺少的镜像，沿用该节的 `REF`、`DIGEST`、`PLATFORM` 和 `IMAGE`。创建一个临时容器，比较当前容器和目标容器实际选用的架构镜像。这样，从原 x86_64 单架构标签切换到共享标签时，也能识别出相同的 x86_64 镜像。
+按[首次安装第 1 节](https://github.com/ZhanluModelSim/sim-workspace/wiki/Install)拉取推荐镜像。将下面的 `IMAGE` 设为刚拉取的完整镜像名，然后用临时容器比较新旧环境实际选用的架构镜像。这样，从原 x86_64 单架构标签切换到共享标签时，也能识别出相同的 x86_64 镜像。
 
 ```bash
+IMAGE=ghcr.io/zhanlumodelsim/simplatform:0.1.0
 image_identity() {
   local digest
   digest=$(docker container inspect --format '{{with .ImageManifestDescriptor}}{{.Digest}}{{end}}' "$1" 2>/dev/null)
@@ -35,7 +36,7 @@ image_identity() {
     docker container inspect --format '{{.Image}}' "$1"
   fi
 }
-PROBE=$(docker create --pull never --platform "$PLATFORM" "$IMAGE") && {
+PROBE=$(docker create --pull never "$IMAGE") && {
   OLD_IMAGE=$(image_identity "$OLD") && TARGET_IMAGE=$(image_identity "$PROBE") &&
     printf '现有容器的镜像 %s\n目标镜像       %s\n' "$OLD_IMAGE" "$TARGET_IMAGE"
   docker rm "$PROBE" >/dev/null
@@ -57,10 +58,13 @@ PROBE=$(docker create --pull never --platform "$PLATFORM" "$IMAGE") && {
 
 ## 4. 验证新版和用户任务
 
-1. 选一个未占用的容器名，例如 `sim-demo-next`。照[首次安装第 2、3 节](https://github.com/ZhanluModelSim/sim-workspace/wiki/Install)执行，把 `NAME` 换成新名称。先用镜像自带配置跑通示例。保留旧容器，给新版使用独立输出位置。
+1. 选一个新目录保存新版结果，按[首次安装第 2、3 节](https://github.com/ZhanluModelSim/sim-workspace/wiki/Install)建容器并跑通示例，把命令中的 `--name sim-demo` 换成未占用的名字，例如 `--name sim-demo-next`。保持新容器运行，在另一个宿主机终端执行下面的迁移命令。
 2. 例如用户选中的完整案例位于旧容器 `/work/my-case/`，可用下面的命令先备份到宿主机，再导入新容器。核对实际源目录、配置名、目标目录及所有引用；若旧任务仍在写入文件，等写入完成后再复制。
 
 ```bash
+OLD=sim-demo        # 换成第 1 节选定的旧容器名
+NAME=sim-demo-next   # 换成刚创建的新容器名
+ROOT=/sim-workspace/sim-platform
 SAVE=$(mktemp -d "$PWD/sim-migration.XXXXXX") &&
 docker cp "$OLD:/work/my-case" "$SAVE/my-case" &&
 docker exec "$NAME" test ! -e /sim-user-case &&
