@@ -23,11 +23,23 @@ docker diff "$OLD"
 
 ## 2. 比较目标版本
 
-执行[首次安装第 1 节](https://github.com/ZhanluModelSim/sim-workspace/wiki/Install)取得 Wiki 推荐的版本，按 digest 复用本机镜像或拉取缺少的镜像，沿用该节的 `REF`、`DIGEST`、`PLATFORM` 和 `IMAGE`。在同一 Docker 主机上比较两个**镜像 ID**：
+执行[首次安装第 1 节](https://github.com/ZhanluModelSim/sim-workspace/wiki/Install)取得 Wiki 推荐的版本，按 digest 复用本机镜像或拉取缺少的镜像，沿用该节的 `REF`、`DIGEST`、`PLATFORM` 和 `IMAGE`。创建一个临时容器，比较当前容器和目标容器实际选用的架构镜像。这样，从原 x86_64 单架构标签切换到共享标签时，也能识别出相同的 x86_64 镜像。
 
 ```bash
-TARGET_ID=$(docker image inspect --format '{{.Id}}' "$IMAGE")
-printf '现有容器的镜像 %s\n目标镜像       %s\n' "$OLD_ID" "$TARGET_ID"
+image_identity() {
+  local digest
+  digest=$(docker container inspect --format '{{with .ImageManifestDescriptor}}{{.Digest}}{{end}}' "$1" 2>/dev/null)
+  if [[ -n "$digest" ]]; then
+    printf '%s\n' "$digest"
+  else
+    docker container inspect --format '{{.Image}}' "$1"
+  fi
+}
+PROBE=$(docker create --pull never --platform "$PLATFORM" "$IMAGE") && {
+  OLD_IMAGE=$(image_identity "$OLD") && TARGET_IMAGE=$(image_identity "$PROBE") &&
+    printf '现有容器的镜像 %s\n目标镜像       %s\n' "$OLD_IMAGE" "$TARGET_IMAGE"
+  docker rm "$PROBE" >/dev/null
+}
 ```
 
 两者相同时，现有容器已使用目标镜像。保留容器内的修改，按需做[技能检查](https://github.com/ZhanluModelSim/sim-workspace/wiki/AI-Skills)，报告“已是目标镜像”和原结果位置即可。容器里的手动修改可以与基础镜像同时存在。

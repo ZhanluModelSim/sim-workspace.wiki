@@ -4,22 +4,28 @@
 
 ## 1. 确认环境和目标镜像
 
-运行 `docker version`，确认能看到 Server，再运行 `docker info --format '{{.OSType}}/{{.Architecture}}'`。当前发布面向 Linux x86_64（amd64）。若无法连接 Docker，先解决服务或访问权限。拉取需要网络，示例运行可以断网。
+运行 `docker version`，确认能看到 Server，再运行 `docker info --format '{{.OSType}}/{{.Architecture}}'`。当前版本支持 Linux x86_64（amd64）和 ARM64（aarch64），包括使用 Linux 容器的 Apple Silicon Mac。若无法连接 Docker，先解决服务或访问权限。拉取需要网络，示例运行可以断网。
 
-推荐使用公开的 `0.1.0` 镜像，可匿名拉取，内含训练、芯片和拓扑的配套 AI 技能。[GitHub Packages 镜像页](https://github.com/orgs/ZhanluModelSim/packages/container/package/simplatform)
+推荐使用公开的 `0.1.0` 镜像，内含训练、芯片和拓扑的配套 AI 技能。两种架构都可以直接运行 `docker pull ghcr.io/zhanlumodelsim/simplatform:0.1.0`，Docker 会按当前 Docker 主机选择镜像。[GitHub Packages 镜像页](https://github.com/orgs/ZhanluModelSim/packages/container/package/simplatform)
 
 ```bash
 VERSION=0.1.0
 ```
 
-在同一会话运行下面的命令，按已核验的 digest 获取镜像。要复现旧版，可先将 `VERSION` 设为 `0.1.0-preview.1`。
+下面的安装步骤按固定 digest 获取镜像，可匿名执行。`0.1.0` 的 digest 指向包含两种架构的索引。需要复现历史 x86_64 预览版时，可先将 `VERSION` 设为 `0.1.0-preview.1`。
 
 ```bash
 resolve_image() {
   if [[ "$VERSION" == 0.1.0 ]]; then
     REF=ghcr.io/zhanlumodelsim/simplatform:0.1.0
-    DIGEST=sha256:71b486671a0a4d7a46acc4b952024168a607c5011d05a4b948f7df41b0456617
-    PLATFORM=linux/amd64
+    DIGEST=sha256:28965db829e3f1e662cfb7bddddfb888d557bde6d9e861163abf886dacaf42d6
+    local host_platform
+    host_platform=$(docker info --format '{{.OSType}}/{{.Architecture}}') || return 1
+    case "$host_platform" in
+      linux/amd64|linux/x86_64) PLATFORM=linux/amd64 ;;
+      linux/arm64|linux/aarch64) PLATFORM=linux/arm64 ;;
+      *) printf '该镜像支持 linux/amd64 和 linux/arm64，当前为 %s\n' "$host_platform" >&2; return 1 ;;
+    esac
   elif [[ "$VERSION" == 0.1.0-preview.1 ]]; then
     REF=ghcr.io/zhanlumodelsim/simplatform:0.1.0-preview.1
     DIGEST=sha256:2ac074a1611dca6d1d30f0bd49d7c4501ea0a87208e23cfa9e0e61ffc4934821
